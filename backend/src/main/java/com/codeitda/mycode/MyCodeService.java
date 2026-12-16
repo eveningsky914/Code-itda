@@ -38,6 +38,7 @@ public class MyCodeService {
     private final AiProviders ai;
     private final MyCodeStore store;
     private final Chunking chunking;
+    private final boolean expandQueries;
     private final int realChunkLimit;
     private final int topK;
     private final Duration analysisTimeout;
@@ -46,7 +47,8 @@ public class MyCodeService {
         .mapToObj(i -> new ReentrantLock()).toArray(ReentrantLock[]::new);
 
     MyCodeService(GithubCollector github, AiProviders ai, MyCodeStore store,
-                  @Value("${mycode.chunking:V1}") Chunking chunking,
+                  @Value("${mycode.chunking:V2}") Chunking chunking,
+                  @Value("${mycode.query-expansion:true}") boolean queryExpansion,
                   @Value("${mycode.analysis.real-max-chunks:20}") int realChunkLimit,
                   @Value("${mycode.analysis.parallel:2}") int parallelAnalyses,
                   @Value("${mycode.analysis.timeout-seconds:120}") int analysisTimeoutSeconds,
@@ -55,6 +57,7 @@ public class MyCodeService {
         this.ai = ai;
         this.store = store;
         this.chunking = chunking;
+        this.expandQueries = chunking == Chunking.V2 && queryExpansion;
         if (realChunkLimit < 1 || realChunkLimit > MAX_CHUNKS || parallelAnalyses < 1 || parallelAnalyses > 8
                 || analysisTimeoutSeconds < 1 || analysisTimeoutSeconds > 1800
                 || analysisTimeoutSeconds < github.collectionTimeoutSeconds() || (topK != 3 && topK != 5)) {
@@ -142,13 +145,21 @@ public class MyCodeService {
 
     public SearchResult search(String account, Set<Long> analysisIds, String conceptCode, String conceptText,
                                boolean includeDescription, boolean external, boolean consent) {
+        return search(account, analysisIds, conceptCode, conceptText, includeDescription, external, consent, false);
+    }
+
+    SearchResult search(String account, Set<Long> analysisIds, String conceptCode, String conceptText,
+                        boolean includeDescription, boolean external, boolean consent, boolean bestOnly) {
         long start = System.nanoTime();
         long deadline = start + Duration.ofSeconds(70).toNanos();
         if (analysisIds == null || analysisIds.isEmpty() || analysisIds.size() > 10 || analysisIds.stream().anyMatch(id -> id == null || id <= 0)) {
             throw new IllegalArgumentException("분석한 저장소를 1~10개 선택하세요.");
         }
         String text = conceptText == null ? "" : conceptText.strip();
-        var concept = conceptCode == null || conceptCode.isBlank() ? null : MyCodeConcepts.find(conceptCode);
+        // Catalog IDs retain distinctions that the shared local verification rules collapse.
+        String rule = conceptCode != null && conceptCode.startsWith("DB-")
+            ? MyCodeConcepts.rule(conceptCode) : conceptCode;
+        var concept = rule == null || rule.isBlank() ? null : MyCodeConcepts.find(rule);
         String query = concept == null ? text : concept.concept().label() + " " + concept.concept().code().replace('_', ' ')
             + (includeDescription ? " " + concept.concept().description() : "") + (text.isEmpty() ? "" : " " + text);
         if (query.isBlank() || query.length() > 2000 || SourceSafety.hasSecret(query)) {
@@ -169,11 +180,12 @@ public class MyCodeService {
             .filter(item -> !SourceSafety.hasSecret(item.chunk().code())).toList();
         String mode = external ? "real" : "mock";
         if (indexed.isEmpty()) return new SearchResult(List.of(), List.of(), List.of(), elapsed(start), model, mode);
-        var keyword = CodeSearch.search(indexed.stream().map(Indexed::chunk).toList(), owner,
+        List<Match> keyword = bestOnly ? List.of() : CodeSearch.search(indexed.stream().map(Indexed::chunk).toList(), owner,
             selected.stream().map(Analysis::repository).collect(java.util.stream.Collectors.toSet()), query, topK, 0)
             .stream().map(item -> new Match(excerpt(item.chunk()), item.score(), null)).toList();
 
-        double[] queryVector = ai.embed(query, external, consent);
+        String embeddingQuery = expandQueries ? QueryExpansion.expand(conceptCode, query) : query;
+        double[] queryVector = ai.embed(embeddingQuery, external, consent);
         Set<String> seen = new HashSet<>();
         var ranked = indexed.stream().map(item -> new CodeSearch.Result(item.chunk(), cosine(queryVector, item.vector())))
             .filter(item -> item.score() >= (external ? 0.15 : 0.07))
@@ -185,7 +197,15 @@ public class MyCodeService {
         List<AiProviders.Verdict> verdicts = List.of();
         if (external && !ranked.isEmpty()) {
             checkDeadline(deadline);
-            verdicts = ai.verifyBatch(query, ranked.stream().map(item -> item.chunk().code()).toList(), consent);
+            var codes = ranked.stream().map(item -> item.chunk().code()).toList();
+            if (bestOnly) {
+                var best = ai.selectBest(query, codes, consent).map(selection -> {
+                    var item = ranked.get(selection.index());
+                    return new Match(excerpt(item.chunk()), item.score(), selection.verdict());
+                });
+                return new SearchResult(List.of(), best.stream().toList(), List.of(), elapsed(start), model, mode);
+            }
+            verdicts = ai.verifyBatch(query, codes, consent);
         }
         for (int i = 0; i < ranked.size(); i++) {
             var item = ranked.get(i);
@@ -193,6 +213,7 @@ public class MyCodeService {
             candidates.add(new Match(excerpt(item.chunk()), item.score(), verdict));
         }
         var verified = candidates.stream().filter(item -> item.verdict().relevant() && !item.verdict().uncertain()).toList();
+        if (bestOnly) return new SearchResult(List.of(), verified.stream().limit(1).toList(), List.of(), elapsed(start), model, mode);
         return new SearchResult(List.copyOf(candidates), verified, keyword, elapsed(start), model, mode);
     }
 

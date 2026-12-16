@@ -25,7 +25,7 @@ class MyCodeServiceTest {
     @Autowired MyCodeStore store;
 
     @Test void configuredChunkingPersistsSearchableKoreanSource(
-            @Value("${mycode.chunking:V1}") String mode) {
+            @Value("${mycode.chunking}") String mode) {
         String query = "SELECT\n  '주문 🍀'\nFROM orders;";
         var file = new Source("query.sql", "SELECT 1;\n".repeat(38) + query, "sql", "a".repeat(40));
         when(github.collect("demo/repo", "main", "/")).thenReturn(
