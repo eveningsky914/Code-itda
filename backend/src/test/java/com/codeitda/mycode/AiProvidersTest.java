@@ -36,6 +36,17 @@ class AiProvidersTest {
             assertTrue(verdicts.get(1).uncertain());
             var input = json.readTree(payload.get().path("messages").path(1).path("content").asString());
             assertEquals("first", input.path("candidates").path(0).path("source").asString());
+            var codes = java.util.List.of("first", "second");
+            content.set("{\"id\":2,\"explanation\":\"조인 조건을 보여줍니다.\"}");
+            var selected = ai.selectBest("JOIN", codes, true).orElseThrow();
+            assertEquals(1, selected.index());
+            assertTrue(selected.verdict().relevant());
+            content.set("{\"id\":0}");
+            assertTrue(ai.selectBest("JOIN", codes, true).isEmpty());
+            for (String bad : java.util.List.of("{}", "{\"id\":3,\"explanation\":\"x\"}", "{\"id\":1}")) {
+                content.set(bad);
+                assertThrows(MyCodeProblem.class, () -> ai.selectBest("JOIN", codes, true));
+            }
             for (String invalid : java.util.List.of(
                     "{\"results\":[{\"id\":1,\"relevant\":true,\"uncertain\":false,\"explanation\":\"ok\"}]}",
                     "{\"results\":[{\"id\":1,\"relevant\":true,\"uncertain\":false,\"explanation\":\"ok\"},{\"id\":1,\"relevant\":true,\"uncertain\":false,\"explanation\":\"ok\"}]}",

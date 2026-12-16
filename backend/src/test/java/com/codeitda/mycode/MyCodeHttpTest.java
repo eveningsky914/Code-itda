@@ -78,6 +78,7 @@ class MyCodeHttpTest {
         var concepts = configuration.path("concepts");
         assertEquals(30, concepts.size());
         for (var concept : concepts) {
+            assertNotEquals("", QueryExpansion.expand(concept.path("code").asString(), "").strip());
             String body = json.writeValueAsString(Map.of("conceptCode", concept.path("code").asString(), "analysisIds", List.of(id)));
             assertEquals(200, send(client, base + "search", body, auth).statusCode(), concept.toString());
         }

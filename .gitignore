@@ -25,6 +25,8 @@ artifacts/
 Thumbs.db
 
 # Environment variables and local secrets
+local-dev-integrations.json
+personal-secrets*.clixml*
 .env
 .env.*
 !.env.example

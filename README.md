@@ -1,9 +1,11 @@
 # 코드잇다 (CodeItda)
 
+개인 프로젝트의 기본 버전은 **V2**입니다. Windows에서는 [개인 개발 가이드](docs/personal-development.md)에 따라 `.\personal.cmd`로 실행합니다. MyCode는 Tree-sitter 청킹과 개념 검색어 확장을 기본으로 사용합니다. [비교 실험 방법](docs/mycode-v2-tree-sitter.md)을 참고하세요. 학교 프로젝트 최종 소스는 `v1.0.0` 태그로 보존합니다.
+
 통합 빌드·실행·EC2 배포는 [배포 안내](docs/deployment.md)를 참고하세요. 팀원 구현 이력과 ERD는 [기능 문서](docs/README.md)에 있습니다.
 [TXT 요구사항 대조](docs/requirements-audit.md)에서 구현 완료·공동 합의·외부 설정·사람 검토를 구분합니다. PK 구조는 [010 변경 절차](docs/primary-key-alignment.md) 적용 기준입니다.
 
-CS 개념과 GitHub 코드를 기반으로 학습하는 서비스입니다. 두 팀원이 하나의 모노레포에서 각자 맡은 도메인의 프론트엔드와 백엔드를 개발합니다. 프론트엔드는 React 웹 앱이며, 배포용 빌드에서 PWA 설치·업데이트·연결 끊김 안내를 제공합니다.
+CS 개념과 GitHub 코드를 기반으로 학습하는 서비스입니다. 학교 팀 프로젝트에서 개인 프로젝트로 전환했습니다. 프론트엔드는 React 웹 앱이며, 배포용 빌드에서 PWA 설치·업데이트·연결 끊김 안내를 제공합니다.
 
 ## 기술 스택
 

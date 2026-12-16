@@ -35,7 +35,7 @@ public class MyCodeController {
     public record AnalyzeRequest(String repository, String branch, String root, Boolean external, Boolean consent, Long savedRepositoryId) {}
     public record ReanalyzeRequest(Boolean external, Boolean consent) {}
     public record SearchRequest(Set<Long> analysisIds, String conceptCode, String conceptText,
-                                Boolean includeDescription, Boolean external, Boolean consent) {}
+                                Boolean includeDescription, Boolean external, Boolean consent, Boolean bestOnly) {}
 
     @GetMapping("/options")
     Map<String, Object> options() {
@@ -76,16 +76,17 @@ public class MyCodeController {
     @PostMapping("/search")
     Map<String, Object> search(@AuthenticationPrincipal Jwt jwt, @RequestBody SearchRequest request) {
         boolean includeDescription = Boolean.TRUE.equals(request.includeDescription());
-        String rule = null;
+        String catalogCode = null;
         String text = request.conceptText() == null ? "" : request.conceptText().strip();
         if (request.conceptCode() != null && !request.conceptCode().isBlank()) {
             var concept = concepts.searchableConcept(request.conceptCode());
-            rule = MyCodeConcepts.rule(concept.code());
+            catalogCode = concept.code();
             text = String.join(" ", concept.label(), includeDescription ? concept.description() : "", text).strip();
         }
-        return data(service.search(account(jwt), request.analysisIds(), rule,
+        return data(service.search(account(jwt), request.analysisIds(), catalogCode,
             text, includeDescription,
-            Boolean.TRUE.equals(request.external()), Boolean.TRUE.equals(request.consent())));
+            Boolean.TRUE.equals(request.external()), Boolean.TRUE.equals(request.consent()),
+            Boolean.TRUE.equals(request.bestOnly())));
     }
 
     private static String account(Jwt jwt) { return "member:" + AuthenticatedMember.id(jwt); }

@@ -74,31 +74,19 @@
 .mc-repos li { border-top: 1px solid #dae6e2; display: flex; justify-content: space-between; gap: 10px; padding: 10px 0 0; margin-top: 8px; }
 .mc-repos label { display: flex; align-items: start; gap: 8px; overflow-wrap: anywhere; }
 .mc-repos input { margin-top: 5px; }
-.mc-repos small, .mc-match small { display: block; color: #4a625e; }
+.mc-repos small { display: block; color: #4a625e; }
 .mc-scope { display: grid; gap: 8px; justify-items: start; margin: 14px 0; }
 .mc-scope label { font-weight: 650; }
 .mc-directories { margin: 0; padding-left: 20px; max-height: 12rem; overflow: auto; }
 .mc-commit { overflow-wrap: anywhere; }
 .mc-results { margin-top: 16px; }
-.mc-results-title, .mc-match header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.mc-results-title { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .mc-results-title h2 { margin-bottom: 0; }
 .mc-results-title span { color: #4a625e; }
 .mc-view { margin-top: 14px; }
 .mc-match { margin-top: 12px; border: 1px solid #d2dfdc; border-radius: 8px; overflow: hidden; }
-.mc-match header, .mc-verdict { padding: 10px 12px; }
-.mc-match a { color: #00685d; font: 600 .82rem/1.5 ui-monospace, Consolas, monospace; }
-.mc-match header div { overflow-wrap: anywhere; min-width: 0; }
-.mc-score { white-space: nowrap; color: #184f49; }
-.mc-match pre {
-  margin: 0;
-  padding: 12px;
-  overflow: auto;
-  background: #152624;
-  color: #e4f3ed;
-  text-align: left;
-  font: 13px/1.6 ui-monospace, Consolas, monospace;
-}
-.mc-match pre code { background: transparent; color: inherit; padding: 0; font: inherit; }
+.mc-verdict { padding: 10px 12px; }
+.mc-score { white-space: nowrap; color: #45637b; background: #eaf6ff; padding: 3px 8px; border-radius: 8px; font-size: .82rem; }
 .mc-verdict p { margin-top: 5px; }
 
 @media (max-width: 700px) {
@@ -111,5 +99,5 @@
 .mc-saved { margin-block: 12px; }
 .mc-saved summary { padding: 10px 0; color: var(--teal); font-weight: 700; cursor: pointer; }
 .mc-page :is(.mc-scope, .mc-repos, .mc-match, .mc-directories) { min-width: 0; overflow-wrap: anywhere; }
-.mc-match header > div, .mc-repos label > span { min-width: 0; }
+.mc-repos label > span { min-width: 0; }
 .mc-page pre { max-width: 100%; overflow-x: auto; }

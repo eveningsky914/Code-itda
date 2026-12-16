@@ -1,3 +1,4 @@
+import { CodeViewer } from '../components/CodeViewer'
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { ApiError, request } from '../api/auth'
@@ -35,20 +36,9 @@ const views: { key: View; label: string }[] = [
 
 function MatchCard({ item, mock }: { item: Match; mock: boolean }) {
   const { chunk, verdict } = item
-  const line = chunk.startLine === chunk.endLine ? 'L' + chunk.startLine : 'L' + chunk.startLine + '-L' + chunk.endLine
-  const location = chunk.path + ' · ' + line
-  const href = 'https://github.com/' + chunk.repository + '/blob/' + chunk.commit + '/'
-    + chunk.path.split('/').map(encodeURIComponent).join('/') + '#' + line
   return (
     <article className="mc-match">
-      <header>
-        <div>
-          <small>{chunk.repository}</small>
-          <a href={href} target="_blank" rel="noreferrer">{location} ↗</a>
-        </div>
-        <span className="mc-score">유사도 {item.score.toFixed(3)}</span>
-      </header>
-      <pre tabIndex={0}><code>{chunk.code}</code></pre>
+      <CodeViewer chunk={chunk} badge={<span className="mc-score">유사도 {item.score.toFixed(3)}</span>} />
       {verdict && (
         <div className="mc-verdict">
           <strong>{mock ? '로컬 규칙' : 'AI 검증'} · {verdict.uncertain ? '판단 보류' : verdict.relevant ? '관련 있음' : '관련 없음'}</strong>

@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
@@ -22,6 +23,27 @@ class MyCodeServiceTest {
     @Autowired MyCodeService service;
     @Autowired JdbcTemplate jdbc;
     @Autowired MyCodeStore store;
+
+    @Test void configuredChunkingPersistsSearchableKoreanSource(
+            @Value("${mycode.chunking}") String mode) {
+        String query = "SELECT\n  '주문 🍀'\nFROM orders;";
+        var file = new Source("query.sql", "SELECT 1;\n".repeat(38) + query, "sql", "a".repeat(40));
+        when(github.collect("demo/repo", "main", "/")).thenReturn(
+            new Snapshot("demo/repo", "main", "/", "b".repeat(40), List.of(file), 0, false));
+        String account = "chunk-comparison";
+        var analysis = service.analyze(account, "demo/repo", "main", "/", false, false);
+        assertEquals(2, analysis.chunks());
+        var result = service.search(account, Set.of(analysis.id()), "", "orders", false, false, false);
+        var match = result.keywordCandidates().getFirst().chunk();
+        assertEquals(41, match.endLine());
+        if ("V2".equalsIgnoreCase(mode)) {
+            assertEquals(39, match.startLine());
+            assertEquals(query, match.code());
+        } else {
+            assertEquals(41, match.startLine());
+            assertEquals("FROM orders;", match.code());
+        }
+    }
 
     @Test void reanalysisReusesHashAndPublishesNewCommit() {
         String firstCommit = "1".repeat(40);

@@ -72,18 +72,18 @@ export default function StatisticsPage({ token }: { token: string }) {
         <Meter progress={data.progress} label={data.subjectName} />
         {data.progress.completedConcepts === 0 && <p className="mt-4 text-sm text-slate-600">아직 완료한 개념이 없어요. <Link className="font-bold text-emerald-700 underline" to="/concepts">첫 개념 학습하기</Link></p>}
       </section>
-      {data.quiz && <section aria-labelledby="quiz-progress-title" className="mb-8 rounded-2xl border border-slate-200 bg-white p-5">
+      {data.quiz && <section aria-labelledby="quiz-progress-title" className="quiz-stats mb-8 rounded-2xl border border-slate-200 bg-white p-5">
         <h2 id="quiz-progress-title" className="text-xl font-bold">문제풀이 통계</h2>
         {data.quiz.answered === 0 ? <p className="mt-5 text-sm text-slate-600">선택한 기간에 풀이 기록이 없어요.</p> : <div className="mt-5 flex flex-wrap items-center gap-6">
-          <div role="img" aria-label={`정답률 ${data.quiz.accuracy}%, 오답률 ${100 - (data.quiz.accuracy ?? 0)}%`} className="grid h-36 w-36 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(#047857 ${data.quiz.correct / data.quiz.answered * 100}%, #fca5a5 0)` }}>
+          <div role="img" aria-label={`정답률 ${data.quiz.accuracy}%, 오답률 ${100 - (data.quiz.accuracy ?? 0)}%`} className="grid h-36 w-36 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(var(--correct) ${data.quiz.correct / data.quiz.answered * 100}%, var(--incorrect) 0)` }}>
             <div className="grid h-24 w-24 place-content-center rounded-full bg-white text-center"><strong className="text-3xl text-emerald-800">{data.quiz.accuracy}%</strong><span className="text-xs text-slate-500">정답률</span></div>
           </div>
-          <dl className="space-y-2 text-sm"><div className="flex items-baseline gap-3"><dt className="text-emerald-800">● 정답률 {data.quiz.accuracy}%</dt><dd>{data.quiz.correct}문제</dd></div><div className="flex items-baseline gap-3"><dt className="text-red-500">● 오답률 {100 - (data.quiz.accuracy ?? 0)}%</dt><dd>{data.quiz.answered - data.quiz.correct}문제</dd></div><div className="text-slate-500"><dt className="inline">총 풀이 </dt><dd className="inline">{data.quiz.answered}문제</dd></div></dl>
+          <dl className="space-y-2 text-sm"><div className="flex items-baseline gap-3"><dt className="chart-key">정답률 {data.quiz.accuracy}%</dt><dd>{data.quiz.correct}문제</dd></div><div className="flex items-baseline gap-3"><dt className="chart-key missed">오답률 {100 - (data.quiz.accuracy ?? 0)}%</dt><dd>{data.quiz.answered - data.quiz.correct}문제</dd></div><div className="text-slate-500"><dt className="inline">총 풀이 </dt><dd className="inline">{data.quiz.answered}문제</dd></div></dl>
         </div>}
         <h3 className="mt-7 text-lg font-bold">취약 단원 TOP 3 (오답률)</h3>
         {weakUnits.length === 0 ? <p className="mt-3 text-sm text-slate-500">선택한 기간에 오답이 있는 단원이 없어요.</p> : <ul className="mt-4 space-y-4">{weakUnits.map(unit => <li key={unit.unitCode}>
           <div className="flex flex-wrap justify-between gap-x-3 text-sm"><span className="font-semibold">{unit.name}</span><span>{Math.round(unit.incorrect / unit.answered * 100)}% <span className="text-slate-500">· {unit.answered}회 풀이</span></span></div>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-rose-400" style={{ width: `${unit.incorrect / unit.answered * 100}%` }} /></div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full missed-bar" style={{ width: `${unit.incorrect / unit.answered * 100}%` }} /></div>
         </li>)}</ul>}
         <details className="group mt-6 border-t border-slate-100 pt-4"><summary className="flex cursor-pointer list-none items-center justify-between font-bold">취약 개념 TOP 5 <span aria-hidden="true" className="transition-transform group-open:rotate-180">⌄</span></summary>
           {weakConcepts.length === 0 ? <p className="mt-3 text-sm text-slate-500">선택한 기간에 오답이 있는 개념이 없어요.</p> : <ul className="mt-3 divide-y divide-slate-100">{weakConcepts.map(item => <li key={item.conceptCode} className="flex flex-wrap justify-between gap-x-3 py-3 text-sm"><span>{item.title}</span><span className="text-slate-600">{Math.round(item.incorrect / item.answered * 100)}% · 오답 {item.incorrect}회</span></li>)}</ul>}
