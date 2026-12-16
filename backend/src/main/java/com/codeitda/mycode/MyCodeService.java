@@ -37,6 +37,7 @@ public class MyCodeService {
     private final GithubCollector github;
     private final AiProviders ai;
     private final MyCodeStore store;
+    private final Chunking chunking;
     private final int realChunkLimit;
     private final int topK;
     private final Duration analysisTimeout;
@@ -45,6 +46,7 @@ public class MyCodeService {
         .mapToObj(i -> new ReentrantLock()).toArray(ReentrantLock[]::new);
 
     MyCodeService(GithubCollector github, AiProviders ai, MyCodeStore store,
+                  @Value("${mycode.chunking:V1}") Chunking chunking,
                   @Value("${mycode.analysis.real-max-chunks:20}") int realChunkLimit,
                   @Value("${mycode.analysis.parallel:2}") int parallelAnalyses,
                   @Value("${mycode.analysis.timeout-seconds:120}") int analysisTimeoutSeconds,
@@ -52,6 +54,7 @@ public class MyCodeService {
         this.github = github;
         this.ai = ai;
         this.store = store;
+        this.chunking = chunking;
         if (realChunkLimit < 1 || realChunkLimit > MAX_CHUNKS || parallelAnalyses < 1 || parallelAnalyses > 8
                 || analysisTimeoutSeconds < 1 || analysisTimeoutSeconds > 1800
                 || analysisTimeoutSeconds < github.collectionTimeoutSeconds() || (topK != 3 && topK != 5)) {
@@ -112,7 +115,7 @@ public class MyCodeService {
         var snapshot = github.collect(repository, branch, root);
         // Split once, and validate the work size before any billable request.
         var chunksByFile = snapshot.files().stream().map(file ->
-            CodeSearch.split(account, repository, file.path(), file.code(), 40)).toList();
+            chunking.split(account, repository, file)).toList();
         int count = chunksByFile.stream().mapToInt(List::size).sum();
         if (count > chunkLimit(external)) {
             throw new MyCodeProblem(HttpStatus.UNPROCESSABLE_ENTITY, "CHUNK_LIMIT", "코드 조각 한도를 초과했습니다. 더 작은 디렉터리를 선택하세요.");
