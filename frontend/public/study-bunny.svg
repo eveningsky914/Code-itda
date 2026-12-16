@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+<defs>
+ <linearGradient id="fur" x2=".25" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#e8defe"/></linearGradient>
+ <linearGradient id="lid" x2=".9" y2=".9"><stop stop-color="#ae99ff"/><stop offset="1" stop-color="#7350ea"/></linearGradient>
+ <path id="star" d="M0-16Q2-2 15 0Q2 2 0 16Q-2 2-15 0Q-2-2 0-16" fill="#ffb536"/>
+</defs>
+<ellipse cx="161" cy="218" rx="120" ry="12" fill="#5430bb" opacity=".14"/>
+<use href="#star" x="46" y="103"/><use href="#star" x="260" y="45"/>
+<path d="M62 46l-16 14 16 13m209 21 15 12-15 14" fill="none" stroke="#a58eff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke="#553d91" stroke-width="4" stroke-linejoin="round">
+<ellipse cx="150" cy="174" rx="69" ry="44" fill="#8662ed"/>
+<path d="M96 81C53 17 103-21 134 65L162 63C184-22 239 12 202 79C264 133 207 166 149 166C80 166 39 130 96 81Z" fill="url(#fur)"/>
+<path d="M109 61Q89 19 106 39L119 60M177 58Q195 19 194 40L188 61" fill="#ffa6c5" stroke="#ffb4d2" stroke-width="7" stroke-linecap="round"/>
+<path d="M74 105Q69 76 99 65M211 78Q230 85 229 110" fill="none" stroke-width="9"/>
+<rect x="60" y="96" width="28" height="44" rx="13" fill="#9674ff"/><rect x="218" y="95" width="26" height="44" rx="12" fill="#9674ff"/>
+<path d="M60 111v14m183-14v14" stroke="#ffbd48" stroke-width="8" stroke-linecap="round"/>
+<ellipse cx="95" cy="191" rx="22" ry="15" fill="url(#fur)"/>
+<path d="M94 204H229V217H93Q77 210 94 204Z" fill="#d5cbff"/>
+<path d="M124 153Q121 143 133 143H250Q261 143 257 154L240 210H138Z" fill="url(#lid)"/>
+</g>
+<g fill="#36295d"><ellipse cx="127" cy="111" rx="9" ry="13"/><ellipse cx="189" cy="111" rx="9" ry="13"/></g>
+<g fill="white"><circle cx="130" cy="106" r="3"/><circle cx="192" cy="106" r="3"/></g>
+<g fill="#ffa6bb"><ellipse cx="107" cy="129" rx="12" ry="6"/><ellipse cx="207" cy="129" rx="12" ry="6"/></g>
+<path d="M148 125q5 8 10 0q5 8 10 0" fill="none" stroke="#402f68" stroke-width="4" stroke-linecap="round"/>
+<path d="M179 171l-8 7 8 7m20-14 8 7-8 7m-7-18-6 21" fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<use href="#star" x="274" y="182"/>
+</svg>

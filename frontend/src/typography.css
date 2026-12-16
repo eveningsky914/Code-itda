@@ -1,0 +1,81 @@
+/* Wanted Sans 1.0.3 · SIL OFL 1.1, see public/WantedSans-OFL.txt */
+@font-face {
+  font-family: "Wanted Sans Variable";
+  src: url("./assets/WantedSansVariable.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400 1000;
+  font-style: normal;
+}
+
+:root {
+  --ui-type: "Wanted Sans Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-sans: var(--ui-type);
+  font-family: var(--ui-type);
+}
+body, body .learning-app {
+  font-family: var(--ui-type);
+  font-size: 1rem;
+  font-weight: 450;
+  letter-spacing: -.012em;
+  line-height: 1.6;
+}
+button, input, select, textarea { font-family: inherit; letter-spacing: inherit; }
+pre, code, .font-mono { letter-spacing: normal; }
+.brand-mark { white-space: nowrap; letter-spacing: -3px; }
+body :is(.brand,.learning-brand) { font-weight: 800; letter-spacing: -.035em; }
+body :is(.intro h1,.account-welcome h1,.learning-hero h1) {
+  font-size: clamp(1.875rem, 3vw, 2.625rem);
+  font-weight: 760;
+  line-height: 1.28;
+  letter-spacing: -.033em;
+}
+body .auth-content h2, .learning-main :is(header,.page-heading,.mc-heading) h1 {
+  font-size: clamp(1.55rem, 2.3vw, 2rem);
+  line-height: 1.34;
+  font-weight: 740;
+  letter-spacing: -.028em;
+}
+.learning-main :is(h2,h3), #root > main :is(h2,h3) {
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.4;
+}
+.learning-main .question-card h1 {
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  font-weight: 680;
+  letter-spacing: -.018em;
+  line-height: 1.5;
+}
+.learning-main .choice-body, .learning-main article p {
+  font-size: 1rem;
+  line-height: 1.75;
+  letter-spacing: -.005em;
+}
+.learning-app .home-grid p, .auth-content .subtitle, .learning-main .mc-page {
+  font-size: .96875rem;
+  line-height: 1.65;
+}
+body :is(.eyebrow,.section-kicker), .learning-main header > p.text-xs {
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .065em;
+}
+body :is(.primary-button,.learning-button,.secondary-button,.mc-primary,.auth-tabs a),
+.learning-app .learning-nav a { font-weight: 650; letter-spacing: -.01em; }
+body :is(.field,.switch-copy,.auth-tabs a) { font-size: .9375rem; }
+.learning-app :is(.metric,.review-number,.quiz-stats,dl,table,.learning-progress,.count-picker) {
+  font-variant-numeric: tabular-nums;
+}
+.learning-app :is(.review-number,.metric,.quiz-stats) strong {
+  font-weight: 720;
+  letter-spacing: -.025em;
+}
+.learning-app .quiz-stats dl { font-size: .9375rem; }
+@media(max-width: 700px) {
+  .learning-app .learning-hero h1 { font-size: clamp(1.2rem, 5.9vw, 1.6rem); }
+  .learning-app .learning-hero p { font-size: .875rem; line-height: 1.5; }
+  .learning-app .home-grid p { font-size: .9375rem; }
+  body .auth-content h2 { font-size: clamp(1.25rem, 5.9vw, 1.6rem); }
+  .learning-app .learning-nav a { font-size: .8125rem; }
+  .learning-main .choice-body { font-size: .96875rem; }
+}
