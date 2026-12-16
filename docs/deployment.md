@@ -98,7 +98,7 @@ WantedBy=multi-user.target
 | `MAIL_MODE=smtp`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_AUTH=true`, `SMTP_STARTTLS=true` | 메일 사용 시 발송자 검증과 STARTTLS 접속 준비. 미설정 시 `MAIL_MODE=disabled` |
 | `MYCODE_AI_API_KEY` | 실제 AI 모드 활성화. 키가 비어 있으면 공개 코드 로컬 검색 사용 가능 |
 | `MYCODE_GITHUB_MAX_FILES`, `MYCODE_GITHUB_MAX_BLOB_REQUESTS`, `MYCODE_ANALYSIS_REAL_MAX_CHUNKS`, `MYCODE_ANALYSIS_PARALLEL`, `MYCODE_AI_DAILY_CALL_LIMIT` | 확대 릴리스 운영값 각각 200, 400, 300, 2, 500 |
-| `MYCODE_AI_EMBEDDING_MODEL`, `MYCODE_AI_LLM_MODEL` | 기본 `text-embedding-3-small`, `gpt-4o-mini` |
+| `MYCODE_AI_EMBEDDING_MODEL`, `MYCODE_AI_LLM_MODEL` | 기본 `text-embedding-3-small`, `gpt-6-luna` |
 
 `sudo systemctl daemon-reload` 후 `sudo systemctl enable --now codeitda`로 시작합니다. 새 릴리스 적용 시 심볼릭 링크를 바꾼 다음 서비스를 재시작합니다. 확대 릴리스의 Nginx 예시는 분석·재분석 경로에 930초, 그 외 MyCode 경로에 135초를 적용합니다. 운영 분석 시간 예산은 900초이고 검색은 70초입니다.
 
@@ -119,7 +119,7 @@ WantedBy=multi-user.target
 ~~~dotenv
 MYCODE_AI_API_KEY=<서버 편집기에서 입력>
 MYCODE_AI_EMBEDDING_MODEL=text-embedding-3-small
-MYCODE_AI_LLM_MODEL=gpt-4o-mini
+MYCODE_AI_LLM_MODEL=gpt-6-luna
 MYCODE_GITHUB_MAX_FILES=200
 MYCODE_GITHUB_MAX_BLOB_REQUESTS=400
 MYCODE_GITHUB_COLLECTION_TIMEOUT_SECONDS=300
@@ -133,7 +133,7 @@ MYCODE_AI_DAILY_CALL_LIMIT=500
 4. 검사용 계정으로 접속해 MyCode의 실제 AI 모드와 외부 전송 동의를 선택한다. 공개 spring-projects/spring-petclinic의 기본 브랜치 아래 /src/main/resources/db/h2만 분석하고 DDL(DB-02-03-03)을 한 번 검색한다. 분석 완료, 실제 AI 표시, 커밋·파일·줄 근거와 CREATE TABLE 설명을 확인한다. 검증 통과가 0건이면 벡터 후보의 AI 판정과 설명을 기록하고 근거가 확인되기 전에는 설명 검증 완료로 판정하지 않는다.
 5. 검증 직전과 직후의 SELECT COALESCE(MAX(calls_used),0) FROM mycode_ai_quota WHERE utc_day=UTC_DATE(); 결과를 비교한다. OpenAI Usage에서 같은 운영 프로젝트의 모델별 요청·토큰·비용을 확인한다. UTC 자정 전후나 다른 사용자 요청이 겹치면 앱 쿼터의 차이는 해당 검증과 일대일로 대응하지 않는다. 호출이 실패한 경우에도 이미 예약한 횟수가 차감될 수 있다.
 
-500회는 전체 서버가 공유하는 UTC 일일 호출 제한이다. MyCode는 실제 외부 요청 직전 DB 트랜잭션에서 1회씩 원자적으로 예약하고 실패한 시도도 차감한다. 임베딩 캐시 조회에는 호출을 예약하지 않는다. 캐시가 없는 분석은 최대 300회, 검색은 질의 임베딩 1회와 검증 최대 5회다. 동시 분석 두 건에 각각 300회를 보장하지 않는다. 한도 소진 시 진행 중 분석은 실패하고 기존 정상 분석과 이미 저장한 임베딩 캐시는 보존된다. 위 경로의 기존 검증에서는 4청크였으므로 구조가 같다면 최대 10회다. 현재 표준 단가는 100만 토큰당 임베딩 입력 USD 0.02, 검증 입력 USD 0.15·출력 USD 0.60이다. 임베딩 입력 7,500토큰, 검증 입력 10,000토큰, 검증 출력 2,250토큰을 가정한 비용은 약 USD 0.003이다. 실제 비용은 Usage에서 확인한다. GPT-4o mini는 공식 모델 페이지에 사용 중단 예정으로 표시된다. 운영 프로젝트에서 가용성을 확인하고, 추후 모델 변경 시 Chat Completions와 JSON 응답 계약을 다시 시험한다. [임베딩 가격](https://developers.openai.com/api/docs/models/text-embedding-3-small) · [GPT-4o mini 가격 및 상태](https://developers.openai.com/api/docs/models/gpt-4o-mini)
+일일 호출 한도는 서버 전체가 UTC 기준으로 공유한다. 검색 시 질의 임베딩 1회와 후보가 있으면 일괄 검증 1회를 사용한다. GPT-6 Luna의 추론 강도는 medium이다. 기존 서버에 MYCODE_AI_LLM_MODEL이 설정되어 있으면 새 기본값보다 우선하므로 전환 시 값을 확인한다. 실제 비용은 [모델별 가격](https://developers.openai.com/api/docs/models/gpt-6-luna)과 Usage에서 확인한다.
 
 ### 일반 분석 확대 릴리스
 

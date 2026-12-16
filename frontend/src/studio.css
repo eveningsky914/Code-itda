@@ -102,7 +102,6 @@ body .secondary-button{border-color:#c5e4f4;color:#225276;border-radius:12px}
 .learning-app progress::-moz-progress-bar{background:var(--accent-ui)}
 .learning-app .mc-page,.mc-page :is(h1,h2){color:var(--ink)}
 .mc-page .mc-heading :is(p,span){color:#385b73}
-.mc-page .mc-mode-info,.mc-page :is(.mc-modes,.mc-view) button[aria-pressed=true]{color:#125584;background:var(--tint);border-color:#c3e6fa}
 .mc-page button.mc-primary{background:var(--accent-ui)}
 .mc-page button.mc-primary:hover:not(:disabled){background:#065986}
 .learning-main :is(select,textarea){max-width:100%}

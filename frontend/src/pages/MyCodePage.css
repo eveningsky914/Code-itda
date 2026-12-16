@@ -16,9 +16,7 @@
 .mc-page button { cursor: pointer; }
 .mc-page button:disabled { cursor: default; opacity: .5; }
 .mc-page :focus-visible { outline: 2px solid #00776d; outline-offset: 2px; }
-.mc-modes, .mc-view { display: flex; gap: 4px; flex-wrap: wrap; }
-.mc-modes { padding: 4px; border: 1px solid #c9d7d4; border-radius: 10px; background: #fff; }
-.mc-modes button, .mc-view button, .mc-primary, .mc-quiet {
+.mc-primary, .mc-quiet {
   padding: 8px 12px;
   border-radius: 6px;
   border: 0;
@@ -28,9 +26,7 @@
   font-weight: 650;
   white-space: nowrap;
 }
-.mc-modes button[aria-pressed=true], .mc-view button[aria-pressed=true] { background: #d7eee8; color: #10423b; }
-.mc-page .mc-mode-info { margin-top: 24px; }
-.mc-mode-info, .mc-consent, .mc-alert {
+.mc-consent, .mc-alert {
   padding: 10px 14px;
   border: 1px solid #c9d7d4;
   background: #e8f1ee;
@@ -38,9 +34,8 @@
 }
 .mc-page .mc-alert { margin-top: 10px; background: #fff1ed; border-color: #efc4b8; color: #882a20; }
 .mc-alert a { color: inherit; text-decoration: underline; }
-.mc-consent { display: block; margin-top: 10px; }
+.mc-page .mc-consent { display: block; margin-top: 10px; }
 .mc-page .mc-status { min-height: 34px; padding: 5px 0; color: #385d57; }
-.mc-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; align-items: start; }
 .mc-panel {
   min-width: 0;
   background: #fff;
@@ -53,7 +48,7 @@
 .mc-panel form > button { justify-self: start; }
 .mc-panel form label { font-weight: 650; }
 .mc-input-row { display: flex; gap: 8px; align-items: start; }
-.mc-panel input:not([type=checkbox]), .mc-panel select, .mc-panel textarea {
+.mc-panel input, .mc-panel select {
   width: 100%;
   min-width: 0;
   padding: 8px 10px;
@@ -63,41 +58,25 @@
   background: #fff;
   color: #182b2a;
 }
-.mc-panel textarea { resize: vertical; }
-.mc-page input[type=checkbox] { flex: none; inline-size: 18px; block-size: 18px; accent-color: #00685d; }
-.mc-check { display: flex; align-items: center; gap: 6px; }
 .mc-page .mc-primary { color: #fff; background: #00685d; }
 .mc-primary:hover:not(:disabled) { background: #09584f; }
 .mc-page .mc-quiet { padding-inline: 0; text-decoration: underline; text-underline-offset: 3px; }
 .mc-page .mc-muted { color: #4a625e; margin-top: 10px; }
 .mc-repos { list-style: none; padding: 0; margin: 12px 0 0; }
 .mc-repos li { border-top: 1px solid #dae6e2; display: flex; justify-content: space-between; gap: 10px; padding: 10px 0 0; margin-top: 8px; }
-.mc-repos label { display: flex; align-items: start; gap: 8px; overflow-wrap: anywhere; }
-.mc-repos input { margin-top: 5px; }
 .mc-repos small { display: block; color: #4a625e; }
 .mc-scope { display: grid; gap: 8px; justify-items: start; margin: 14px 0; }
 .mc-scope label { font-weight: 650; }
 .mc-directories { margin: 0; padding-left: 20px; max-height: 12rem; overflow: auto; }
 .mc-commit { overflow-wrap: anywhere; }
-.mc-results { margin-top: 16px; }
-.mc-results-title { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-.mc-results-title h2 { margin-bottom: 0; }
-.mc-results-title span { color: #4a625e; }
-.mc-view { margin-top: 14px; }
-.mc-match { margin-top: 12px; border: 1px solid #d2dfdc; border-radius: 8px; overflow: hidden; }
-.mc-verdict { padding: 10px 12px; }
-.mc-score { white-space: nowrap; color: #45637b; background: #eaf6ff; padding: 3px 8px; border-radius: 8px; font-size: .82rem; }
-.mc-verdict p { margin-top: 5px; }
 
 @media (max-width: 700px) {
   .mc-page { padding: 24px 12px 40px; }
-  .mc-grid { grid-template-columns: 1fr; }
   .mc-heading { align-items: start; flex-direction: column; }
   .mc-panel { padding: 16px; }
 }
 
 .mc-saved { margin-block: 12px; }
 .mc-saved summary { padding: 10px 0; color: var(--teal); font-weight: 700; cursor: pointer; }
-.mc-page :is(.mc-scope, .mc-repos, .mc-match, .mc-directories) { min-width: 0; overflow-wrap: anywhere; }
-.mc-repos label > span { min-width: 0; }
-.mc-page pre { max-width: 100%; overflow-x: auto; }
+.mc-page :is(.mc-scope, .mc-repos, .mc-directories) { min-width: 0; overflow-wrap: anywhere; }
+.mc-repos li > div { min-width: 0; }

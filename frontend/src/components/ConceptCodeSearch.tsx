@@ -34,7 +34,7 @@ export function ConceptCodeSearch({ token, conceptCode, memberId, autoSearch = f
         request<Options>('/mycode/options', { headers }),
         request<Analysis[]>('/mycode/repositories', { headers }),
       ])
-      if (!options.capabilities.externalAvailable) throw new Error('실제 AI 검색을 사용할 수 없습니다. MyCode 설정을 확인해주세요.')
+      if (!options.capabilities.externalAvailable) throw new Error('AI 검색을 사용할 수 없습니다. MyCode 설정을 확인해주세요.')
       const ids = analyses.filter(item => item.modelKey === options.capabilities.externalModel).map(item => item.id).slice(0, 10)
       if (!ids.length) { setMissing(true); return }
       const result = await request<{ verified: Match[] }>('/mycode/search', {
@@ -57,7 +57,7 @@ export function ConceptCodeSearch({ token, conceptCode, memberId, autoSearch = f
     {(!autoSearch || error || missing) && <button type="button" onClick={search} disabled={busy} className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? '검색 중…' : autoSearch ? '다시 시도' : '내 코드 검색'}</button>}
     {busy && <p role="status">관련 코드를 검색하고 있어요…</p>}
     {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-    {missing && <p className="text-sm">실제 AI 모드로 분석한 저장소가 없습니다. <Link className="font-bold text-emerald-700 underline" to="/mycode">MyCode에서 저장소 분석하기</Link></p>}
+    {missing && <p className="text-sm">분석한 저장소가 없습니다. <Link className="font-bold text-emerald-700 underline" to="/mycode">MyCode에서 저장소 분석하기</Link></p>}
     {item === null && <p role="status">이 개념을 명확히 보여주는 코드를 찾지 못했습니다.</p>}
     {item && <article className="min-w-0 rounded-xl border border-emerald-100 bg-emerald-50 p-4">
       <h3 className="font-bold text-emerald-900">내 코드</h3>

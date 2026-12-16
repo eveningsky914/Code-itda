@@ -31,9 +31,11 @@ test('회원가입 → 개념 → 퀴즈·복습 → MyCode → 통계 → 로�
   await page.waitForURL('**/signup')
   await expect(page.getByText(/가입이 완료/)).toBeVisible()
   await page.goto('/login')
+  const loginResponse = page.waitForResponse('**/api/v1/auth/login')
   await page.locator('[name=email]').fill(email)
   await page.locator('[name=password]').fill(password)
   await page.locator('form button[type=submit]').click()
+  const login = await (await loginResponse).json()
   await expect(page.getByRole('heading', { name: '오늘의 CS 학습' })).toBeVisible()
   await checkLayout(page)
 
@@ -45,41 +47,29 @@ test('회원가입 → 개념 → 퀴즈·복습 → MyCode → 통계 → 로�
   await page.getByRole('button', { name: '내 코드 검색' }).click()
   await expect(page.getByRole('alert')).toContainText('OpenAI')
   await page.goto('/mycode')
-  const concepts = page.getByLabel('데이터베이스 개념')
-  await concepts.selectOption('DB-02-03-03')
-  await expect(concepts).toHaveValue('DB-02-03-03')
-  await expect(concepts.locator('option')).toHaveCount(31)
-  const includeDescription = page.getByRole('checkbox', { name: '개념 설명과 함께 검색' })
-  expect((await includeDescription.boundingBox())?.width).toBeLessThanOrEqual(22)
-
+  await expect(page.getByRole('heading', { name: '개념 검색' })).toHaveCount(0)
+  await expect(page.getByText('로컬 검색')).toHaveCount(0)
   await page.getByLabel('공개 GitHub URL').fill('spring-projects/spring-petclinic')
   await page.getByRole('button', { name: '브랜치 조회' }).click()
   await page.getByLabel('디렉터리 경로').fill('/src/main/resources/db/h2')
   await page.getByRole('button', { name: '경로 열기' }).click()
   await page.getByRole('button', { name: '이 디렉터리 선택' }).click()
-  await page.getByRole('button', { name: '분석 시작' }).click()
-  await expect(page.locator('.mc-repos')).toContainText('/src/main/resources/db/h2', { timeout: 45_000 })
-  await page.getByRole('button', { name: '관련 코드 검색' }).click()
-  const evidence = page.locator('.mc-results a[href*="github.com"]')
-  await expect(evidence.first()).toHaveAttribute('href', /\/blob\/[a-f0-9]{40}\/src\/main\/resources\/db\/h2\/.*#L/)
+  await expect(page.getByRole('button', { name: '분석 시작' })).toBeDisabled()
   await checkLayout(page)
-  const fixtureLine = 'SELECT ' + 'very_long_column_name, '.repeat(55) + 'id FROM demo;'
-  const fixturePath = 'src/' + 'very-long-github-directory-name/'.repeat(12) + 'schema.sql'
-  await page.route('**/api/v1/mycode/search', async route => {
-    const original = await route.fetch()
-    const result = await original.json()
-    const match = [...result.data.verified, ...result.data.candidates, ...result.data.keywordCandidates][0]
-    match.chunk.path = fixturePath
-    match.chunk.code = fixtureLine
-    result.data.verified = [match]
-    await route.fulfill({ response: original, json: result })
-  }, { times: 1 })
-  await page.getByRole('button', { name: '관련 코드 검색' }).click()
-  await expect(page.locator('.mc-match .cv-source').first()).toHaveText(fixtureLine)
-  await checkLayout(page)
-  await page.locator('.mc-match').first().getByText('줄바꿈').click()
-  expect(await page.locator('.mc-match pre').first().evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true)
-  await page.locator('.mc-results').scrollIntoViewIfNeeded()
+  // Exercise the test-only local indexing path without sending code to OpenAI.
+  const headers = { 'X-CodeItda-Request': 'web' }
+  const apiHeaders = { ...headers, Authorization: 'Bearer ' + login.data.accessToken }
+  const analysis = await page.request.post('/api/v1/mycode/analyses', { headers: apiHeaders,
+    data: { repository: 'spring-projects/spring-petclinic', root: '/src/main/resources/db/h2', external: false } })
+  expect(analysis.ok()).toBeTruthy()
+  const analysisId = (await analysis.json()).data.id
+  const search = await page.request.post('/api/v1/mycode/search', { headers: apiHeaders,
+    data: { analysisIds: [analysisId], conceptCode: 'DB-02-03-03', external: false } })
+  expect(search.ok()).toBeTruthy()
+  const matches = (await search.json()).data
+  expect([...matches.verified, ...matches.candidates, ...matches.keywordCandidates].some(
+    item => item.chunk.path.startsWith('src/main/resources/db/h2/') && /^[a-f0-9]{40}$/.test(item.chunk.commit)
+  )).toBeTruthy()
   await page.screenshot({ path: info.outputPath('mycode-390.png') })
 
   await page.getByRole('navigation', { name: '하단 메뉴' }).getByRole('link', { name: '메인' }).click()

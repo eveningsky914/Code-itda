@@ -35,7 +35,7 @@ public class AiProviders {
     @Autowired
     AiProviders(MyCodeStore store, @Value("${mycode.ai.api-key:}") String key,
                 @Value("${mycode.ai.embedding-model:text-embedding-3-small}") String embeddingModel,
-                @Value("${mycode.ai.llm-model:gpt-4o-mini}") String llmModel,
+                @Value("${mycode.ai.llm-model:gpt-6-luna}") String llmModel,
                 @Value("${mycode.ai.daily-call-limit:80}") int dailyLimit) {
         this(store, key, embeddingModel, llmModel, dailyLimit, "https://api.openai.com/v1/");
     }
@@ -80,11 +80,21 @@ public class AiProviders {
         return vector;
     }
 
+    private ObjectNode chatBody(int answerTokens) {
+        var body = json.createObjectNode().put("model", llmModel);
+        // Chat Completions counts reasoning and visible output against the same limit.
+        if ("gpt-6-luna".equals(llmModel)) {
+            body.put("reasoning_effort", "medium");
+            answerTokens += 3072;
+        }
+        return body.put("max_completion_tokens", answerTokens);
+    }
+
     Verdict verify(String concept, String code, boolean consent) {
         requireMode(true, consent);
         if (concept.length() > 2000 || code.length() > 6000 || SourceSafety.hasSecret(concept)
                 || SourceSafety.hasSecret(code)) throw sensitiveInput();
-        ObjectNode body = json.createObjectNode().put("model", llmModel).put("max_completion_tokens", 450);
+        ObjectNode body = chatBody(450);
         body.putObject("response_format").put("type", "json_object");
         var messages = body.putArray("messages");
         messages.addObject().put("role", "system").put("content", """
@@ -133,7 +143,7 @@ public class AiProviders {
                 || codes.stream().anyMatch(code -> code.length() > 6000 || SourceSafety.hasSecret(code))) {
             throw sensitiveInput();
         }
-        ObjectNode body = json.createObjectNode().put("model", llmModel).put("max_completion_tokens", bestOnly ? 450 : 2250);
+        ObjectNode body = chatBody(bestOnly ? 450 : 2250);
         body.putObject("response_format").put("type", "json_object");
         var messages = body.putArray("messages");
         messages.addObject().put("role", "system").put("content", bestOnly ? """
@@ -193,7 +203,8 @@ public class AiProviders {
             throw new MyCodeProblem(HttpStatus.TOO_MANY_REQUESTS, "AI_BUDGET_EXHAUSTED", "오늘의 실제 AI 호출 한도에 도달했습니다. UTC 기준 다음 날 다시 시도하세요.");
         }
         try {
-            var request = HttpRequest.newBuilder(URI.create(origin + endpoint)).timeout(Duration.ofSeconds(12))
+            boolean lunaChat = "chat/completions".equals(endpoint) && "gpt-6-luna".equals(llmModel);
+            var request = HttpRequest.newBuilder(URI.create(origin + endpoint)).timeout(Duration.ofSeconds(lunaChat ? 45 : 12))
                 .header("Authorization", "Bearer " + key).header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body))).build();
             long started = System.nanoTime();
