@@ -17,7 +17,7 @@ import static org.mockito.Mockito.*;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = {
         "spring.datasource.url=jdbc:h2:mem:mycode-http;MODE=MySQL;DB_CLOSE_DELAY=-1",
-        "mycode.analysis.real-max-chunks=300",
+        "mycode.analysis.real-max-chunks=450",
         "mycode.analysis.timeout-seconds=900",
         "mycode.ai.daily-call-limit=500"
     })
@@ -74,7 +74,7 @@ class MyCodeHttpTest {
         var options = client.send(HttpRequest.newBuilder(URI.create(base + "options"))
             .header("Authorization", auth).GET().build(), HttpResponse.BodyHandlers.ofString());
         var configuration = json.readTree(options.body()).path("data");
-        assertEquals(300, configuration.path("capabilities").path("realChunkLimit").asInt());
+        assertEquals(450, configuration.path("capabilities").path("realChunkLimit").asInt());
         var concepts = configuration.path("concepts");
         assertEquals(30, concepts.size());
         for (var concept : concepts) {

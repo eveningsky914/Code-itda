@@ -23,7 +23,8 @@ import org.springframework.stereotype.Service;
 @Service
 @ConditionalOnProperty(name = "mycode.enabled", havingValue = "true")
 public class MyCodeService {
-    private static final int MAX_CHUNKS = 300;
+    private static final int REAL_MAX_CHUNKS = 450;
+    private static final int MOCK_MAX_CHUNKS = 300;
     private static final int REPOSITORY_LIMIT = 10;
     private static final String GITHUB = "github";
 
@@ -58,7 +59,7 @@ public class MyCodeService {
         this.store = store;
         this.chunking = chunking;
         this.expandQueries = chunking == Chunking.V2 && queryExpansion;
-        if (realChunkLimit < 1 || realChunkLimit > MAX_CHUNKS || parallelAnalyses < 1 || parallelAnalyses > 8
+        if (realChunkLimit < 1 || realChunkLimit > REAL_MAX_CHUNKS || parallelAnalyses < 1 || parallelAnalyses > 8
                 || analysisTimeoutSeconds < 1 || analysisTimeoutSeconds > 1800
                 || analysisTimeoutSeconds < github.collectionTimeoutSeconds() || (topK != 3 && topK != 5)) {
             throw new IllegalArgumentException("Invalid MyCode analysis limits");
@@ -71,7 +72,7 @@ public class MyCodeService {
 
     public Capabilities capabilities() {
         return new Capabilities(ai.configured(), ai.model(false), ai.model(true),
-            github.maxFiles(), realChunkLimit, MAX_CHUNKS);
+            github.maxFiles(), realChunkLimit, MOCK_MAX_CHUNKS);
     }
 
     public Analysis analyze(String account, String repositoryInput, String branch, String root, boolean external, boolean consent) {
@@ -103,7 +104,7 @@ public class MyCodeService {
         return analyze(account, previous.repository(), previous.branch(), previous.root(), external, consent);
     }
 
-    private int chunkLimit(boolean external) { return external ? realChunkLimit : MAX_CHUNKS; }
+    private int chunkLimit(boolean external) { return external ? realChunkLimit : MOCK_MAX_CHUNKS; }
 
     private Analysis index(String account, String repository, String branch, String root,
                            boolean external, boolean consent) {
@@ -121,7 +122,8 @@ public class MyCodeService {
             chunking.split(account, repository, file)).toList();
         int count = chunksByFile.stream().mapToInt(List::size).sum();
         if (count > chunkLimit(external)) {
-            throw new MyCodeProblem(HttpStatus.UNPROCESSABLE_ENTITY, "CHUNK_LIMIT", "코드 조각 한도를 초과했습니다. 더 작은 디렉터리를 선택하세요.");
+            throw new MyCodeProblem(HttpStatus.UNPROCESSABLE_ENTITY, "CHUNK_LIMIT",
+                "코드 조각 %d개가 분석 한도 %d개를 초과했습니다. 더 작은 디렉터리를 선택하세요.".formatted(count, chunkLimit(external)));
         }
         List<IndexedFile> files = new ArrayList<>();
         for (int i = 0; i < snapshot.files().size(); i++) {

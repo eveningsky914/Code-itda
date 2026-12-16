@@ -97,7 +97,7 @@ WantedBy=multi-user.target
 | `GITHUB_TOKEN` | 공개 REST 호출 한도 확보용 선택 설정. OAuth 사용자 연결 정보와 별도 |
 | `MAIL_MODE=smtp`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_AUTH=true`, `SMTP_STARTTLS=true` | 메일 사용 시 발송자 검증과 STARTTLS 접속 준비. 미설정 시 `MAIL_MODE=disabled` |
 | `MYCODE_AI_API_KEY` | 실제 AI 모드 활성화. 키가 비어 있으면 공개 코드 로컬 검색 사용 가능 |
-| `MYCODE_GITHUB_MAX_FILES`, `MYCODE_GITHUB_MAX_BLOB_REQUESTS`, `MYCODE_ANALYSIS_REAL_MAX_CHUNKS`, `MYCODE_ANALYSIS_PARALLEL`, `MYCODE_AI_DAILY_CALL_LIMIT` | 확대 릴리스 운영값 각각 200, 400, 300, 2, 500 |
+| `MYCODE_GITHUB_MAX_FILES`, `MYCODE_GITHUB_MAX_BLOB_REQUESTS`, `MYCODE_ANALYSIS_REAL_MAX_CHUNKS`, `MYCODE_ANALYSIS_PARALLEL`, `MYCODE_AI_DAILY_CALL_LIMIT` | 확대 릴리스 운영값 각각 200, 400, 450, 2, 500 |
 | `MYCODE_AI_EMBEDDING_MODEL`, `MYCODE_AI_LLM_MODEL` | 기본 `text-embedding-3-small`, `gpt-6-luna` |
 
 `sudo systemctl daemon-reload` 후 `sudo systemctl enable --now codeitda`로 시작합니다. 새 릴리스 적용 시 심볼릭 링크를 바꾼 다음 서비스를 재시작합니다. 확대 릴리스의 Nginx 예시는 분석·재분석 경로에 930초, 그 외 MyCode 경로에 135초를 적용합니다. 운영 분석 시간 예산은 900초이고 검색은 70초입니다.
@@ -123,7 +123,7 @@ MYCODE_AI_LLM_MODEL=gpt-6-luna
 MYCODE_GITHUB_MAX_FILES=200
 MYCODE_GITHUB_MAX_BLOB_REQUESTS=400
 MYCODE_GITHUB_COLLECTION_TIMEOUT_SECONDS=300
-MYCODE_ANALYSIS_REAL_MAX_CHUNKS=300
+MYCODE_ANALYSIS_REAL_MAX_CHUNKS=450
 MYCODE_ANALYSIS_TIMEOUT_SECONDS=900
 MYCODE_ANALYSIS_PARALLEL=2
 MYCODE_AI_DAILY_CALL_LIMIT=500
